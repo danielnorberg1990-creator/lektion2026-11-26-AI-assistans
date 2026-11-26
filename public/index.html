@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KlassSocial – klassens mötesplats</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="logo">🎒 <b>KlassSocial</b><span class="klass">A2026</span></div>
+    <nav id="nav-items"></nav>
+    <button id="sidebar-user" class="sidebar-user" title="Min profil">
+      <span id="sidebar-user-av"></span>
+      <span id="sidebar-user-label">Välj elev</span>
+    </button>
+  </aside>
+
+  <div id="app">
+    <header id="topbar">
+      <button id="menu-btn" class="btn icon-btn" title="Öppna menyn">☰</button>
+      <h1 id="page-title">Start</h1>
+      <div id="search-box">
+        <input id="search-input" type="search" placeholder="Sök i klassen…  ( / )" autocomplete="off" spellcheck="false">
+        <div id="search-results"></div>
+      </div>
+      <span id="sync-dot" class="dot" title="Synkronisering"></span>
+      <div id="bell-wrap">
+        <button id="bell-btn" class="btn icon-btn" title="Notiser">🔔<span class="badge"></span></button>
+        <div id="bell-panel"></div>
+      </div>
+      <button id="top-profile" class="top-profile" title="Min profil"></button>
+    </header>
+    <main id="main"></main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script src="/js/seed.js"></script>
+  <script src="/js/store.js"></script>
+  <script src="/js/ai.js"></script>
+  <script src="/js/views.js"></script>
+  <script>
+    Store.init().then(function () {
+      Store.startPolling();
+      init();
+    });
+  </script>
+</body>
+</html>

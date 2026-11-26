@@ -1,0 +1,13 @@
+{
+  "name": "klassesocial",
+  "version": "1.0.0",
+  "description": "KlassSocial – en social applikation för klassen: anslagstavla, bibliotek, kanaler, AI-assistent, kalender, fildelning och mer.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "MIT"
+}
