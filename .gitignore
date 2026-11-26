@@ -1,0 +1,14 @@
+# Node
+node_modules/
+
+# Exekveringsdata – skapas automatiskt av servern (data/db.json, data/files/)
+data/
+
+# Loggar
+*.log
+
+# OS-/redigeringsfiler
+Thumbs.db
+.DS_Store
+nul
+*.tmp
