@@ -13,7 +13,7 @@ Dokumentationen beskriver hur den AI-assistenten (Claude i VS Code-klienten Clin
 
 ```text
 Skapa en fungerande applikation utifrån detta scenario. Det ska finnas fungerande GUI och
-alla funktioner ska finnas på plats med snyggt och lätt tillgängligt gränssnitt.
+alla funktioner ska finnas på plats med snyggt och lättillgängligt gränssnitt.
 
 Klass-social
 Syfte
@@ -60,6 +60,47 @@ Planeringsverktyg.
 **Tid:** ≈ 10–15 minuter (filuppskapning, git-init, 3 beskrivande commiter, push).
 
 > **Notering:** Mellan prompt 1 och 2 skedde inga ytterligare användarinterventioner – hela applikationen byggdes i ett enda sammanhängande arbete av AI:en.
+
+### Prompt 3 – Verifiering och uppföljning
+> *Skickad: 2026-11-26, senare på dagen (efter att repot pushats via prompt 2)*
+
+```text
+Skapa en fungerande applikation utifrån detta scenario. Det ska finnas fungerande GUI och
+alla funktioner ska finnas på plats med snyggt och lättillgängligt gränssnitt.
+
+Klass-social
+Syfte
+En social applikation för klassen där vi samlar information, material och kommunikation.
+Problem
+Långa kommunikationsvägar.
+Behov av snabbare respons.
+Isolering.
+Bristande sammanhållning i klassen.
+Svårt att be om hjälp.
+Behov av återkommande aktiviteter som motiverar aktiv delning och kommunikation.
+Funktioner
+Samlad anslagstavla med information till klassen.
+Kategorier för ämnen och läromedel.
+Bibliotek för material online.
+Klasslista.
+Gemensamma röst- och textkanaler för direktkontakt.
+Egen AI-assistent.
+Notiser.
+Gemensam kalender.
+Fildelning.
+Planeringsverktyg.
+```
+
+**Tid:** ≈ 40–50 minuter (granskning av utestående ändringar, automatiserad audditering, end-to-end-test, logguppdatering). Se avsnitt 7 för detaljer.
+
+### Prompt 4 – Komplettera AI-loggen
+> *Skickad: 2026-11-26, senare på dagen (efter session 3)*
+
+```text
+alla promptar finns inte med i AI loggen. Lägg till, commit och push.
+```
+
+**Tid:** ≈ 5–10 minuter. Se avsnitt 8 för detaljer.
 
 ---
 
@@ -179,9 +220,29 @@ Loggen visar arbetsflödet steg för steg. `≈` markerar uppskattade tider och 
 
 ```text
 Skapa en fungerande applikation utifrån detta scenario. Det ska finnas fungerande GUI och
-alla funktioner ska finnas på plats med snyggt och lätt tillgängligt gränssnitt.
-(samma scenarion som prompt 1 – uppföljning: verifiera att allt verkligen fungerar
-och åtgärda luckor)
+alla funktioner ska finnas på plats med snyggt och lättillgängligt gränssnitt.
+
+Klass-social
+Syfte
+En social applikation för klassen där vi samlar information, material och kommunikation.
+Problem
+Långa kommunikationsvägar.
+Behov av snabbare respons.
+Isolering.
+Bristande sammanhållning i klassen.
+Svårt att be om hjälp.
+Behov av återkommande aktiviteter som motiverar aktiv delning och kommunikation.
+Funktioner
+Samlad anslagstavla med information till klassen.
+Kategorier för ämnen och läromedel.
+Bibliotek för material online.
+Klasslista.
+Gemensamma röst- och textkanaler för direktkontakt.
+Egen AI-assistent.
+Notiser.
+Gemensam kalender.
+Fildelning.
+Planeringsverktyg.
 ```
 
 **Tid:** ≈ 40–50 minuter (audditering, e2e-testbygge, CSS-åtgärd, logguppdatering).
@@ -215,4 +276,21 @@ och åtgärda luckor)
 | 19 | **Dokumentation + commit** | Uppdaterade denna logg, rensade testartefakter, commit | 10 min |
 
 **Totalt (uppskattat, alla 3 sessioner):** ≈ 6–7 timmar aktiv AI-arbete.
+---
 
+## 8. Session 4 – Komplettering av loggen
+> *Prompt 4, 2026-11-26, senare på dagen*
+
+**Vad som gjordes:**
+1. **Genomgång av loggen:** Läste igenom hela `AI-LOGG.md` och jämförde med de faktiskt skickade promptarna → upptäckte att prompt 3:s text var avkortad (parentetisk notering i stället för den fullständiga scenariotexten) och att prompt 4 saknades helt.
+2. **Komplettering:** Lade till prompt 3 och prompt 4 med fullständig text i avsnitt 1, ersatte den avkortade prompt 3-texten i avsnitt 7 med den fullständiga scenariotexten, och lade till denna sektion.
+3. **Commit + push:** `git commit` + `git push origin main`.
+
+**Tänketidslogg (session 4):**
+
+| # | Steg | Vad AI:en gjorde | Tid ≈ |
+|---|---|---|---|
+| 20 | **Genomgång av loggen** | Läste `AI-LOGG.md` hel, identifierade avkortad prompt 3 och saknad prompt 4 | 3 min |
+| 21 | **Komplettering + commit + push** | Lade till saknade prompttexter (avsnitt 1, 7, 8), commitade och pushade till origin main | 5 min |
+
+**Totalt (uppskattat, alla 4 promptar/sessioner):** ≈ 6–7,5 timmar aktiv AI-arbete.
