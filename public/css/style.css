@@ -376,6 +376,7 @@ textarea { resize: vertical; }
 .msg-bubble { background: var(--surface-2); border-radius: 14px 14px 14px 4px; padding: 9px 13px; }
 .msg-row.mine .msg-bubble { background: var(--primary); color: #fff; border-radius: 14px 14px 4px 14px; }
 .msg-bubble time { display: block; font-size: .68rem; opacity: .7; margin-top: 3px; }
+.msg-text { overflow-wrap: break-word; }
 .audio-row { display: flex; align-items: center; gap: 8px; }
 .chat-composer { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .chat-composer input { flex: 1; }
@@ -477,6 +478,8 @@ textarea { resize: vertical; }
 .ai-bubble { background: var(--surface-2); border-radius: 14px 14px 14px 4px; padding: 10px 14px; max-width: 78%; }
 .ai-row.user .ai-bubble { background: var(--primary); color: #fff; border-radius: 14px 14px 4px 14px; }
 .ai-bubble time { display: block; font-size: .68rem; opacity: .7; margin-top: 4px; }
+.ai-list { margin: 6px 0; padding-left: 18px; }
+.ai-list li { margin: 4px 0; line-height: 1.45; }
 .ai-user-text { white-space: pre-wrap; }
 .ai-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px 0; }
 .ai-chips .chip { font-size: .78rem; }

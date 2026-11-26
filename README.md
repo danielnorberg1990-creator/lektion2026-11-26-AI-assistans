@@ -15,7 +15,7 @@ En social webbapplikation för klassen där ni samlar **information, material oc
 | 🤖 **AI-assistent** | Klassens egna assistent som känner till kalendern, biblioteket, planeringen och klasslistan – svara, ställ frågor, byt namn på den |
 | 🔔 **Notiser** | Automatiska notiser när det händer nytt i klassen (nytt inlägg, fil, händelse…) – med badge och panel |
 | 📅 **Gemensam kalender** | Månadskalender med klassens händelser, färgkodade kategorier och dagvy |
-| 📎 **Fildelning** | Ladda upp och dela filer (upp till 30 MB), grupperade i mappar per ämne, med förhandsvisning och nedladdning |
+| 📎 **Fildelning** | Ladda upp och dela filer (upp till 2,5 MB per fil), grupperade i mappar per ämne, med förhandsvisning och nedladdning |
 | 🗓️ **Planeringsverktyg** | Gemensamma projektplaner med uppgifter, ansvariga och frister – alla kan ta sig an uppgifter |
 | ⏱️ **Pomodoro** | Gemensam fokustimer (25/5 min) med larm och statistik |
 

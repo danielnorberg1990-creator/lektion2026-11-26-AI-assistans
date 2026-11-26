@@ -171,3 +171,48 @@ Loggen visar arbetsflödet steg för steg. `≈` markerar uppskattade tider och 
 3. **Testa i riktig webbläsare, inte bara i huvudet** – headless Chrome renderade varje vy och körde 21 interaktionsscenarier; fel som enbart syntaktisk kontroll hade missat (saknade CSS-klasser, fältnamnsmissar) upptäcktes så här.
 4. **Rensa efter dig** – alla testfiler och testdata togs bort innan överlämning, så att klassen startar med exakt demodatans räkningar.
 5. **Var ärlig om osäkerhet** – uppskattade siffror i denna logg är markerade som uppskattningar.
+
+---
+
+## 7. Session 3 – Verifiering och felsökning (uppföljning)
+> *Skickad: 2026-11-26, senare på dagen (efter att prompt 2 slutförts och repot pushats)*
+
+```text
+Skapa en fungerande applikation utifrån detta scenario. Det ska finnas fungerande GUI och
+alla funktioner ska finnas på plats med snyggt och lätt tillgängligt gränssnitt.
+(samma scenarion som prompt 1 – uppföljning: verifiera att allt verkligen fungerar
+och åtgärda luckor)
+```
+
+**Tid:** ≈ 40–50 minuter (audditering, e2e-testbygge, CSS-åtgärd, logguppdatering).
+
+**Vad som gjordes i denna session:**
+1. **Granskning av outcommitteda ändringar** från föregående session (`git --no-pager diff`):
+   - `server.js`: `Cache-Control: no-store` på statiska filer (förhindrar att webbläsaren cachar gamla JS-filer).
+   - `public/js/views.js`: (a) nya `uploadToServer()`/`downloadUrl()` – filer >150 kB laddas upp till serverns `/api/upload` och sparas i `data/files/` i stället för som base64 i `db.json` (håller databasen lättskött); (b) **nav-buggfix** – navigationsknapparna skapas om vid varje render och förlorade sina eventlisteners, ersattes med **event-delegering** på `#nav-items`.
+   - `public/css/style.css`: `.ai-list`-styling för AI:s listor.
+   - `README.md`: filgräns korrigerad 30 MB → 2,5 MB per fil (stämmer nu med klientgränsen).
+2. **Full tväraudditering (automatiserad, Node-skript):** alla 66 DOM-id som JS:en refererar kontrollerades mot `index.html` (eller dynamisk skapning) → 66/66 OK. Alla 125 CSS-klasser som `views.js` genererar kontrollerades mot `style.css` → hittade **`.msg-text` saknades** → lade till regeln. De 18 dynamiska tillståndsklasserna (`active`, `open`, `mine`, `rec`, `pinned`, `today`, …) verifierades separat → 18/18 OK.
+3. **Arkitekturkontroll:** bekräftade att `renderChrome()` genererar `data-nav`-attribut (så att delegeringen träffar), att `setRenderHook`/`renderAll` kopplar store till vyer, och att alla hjälpfunktioner (`esc`, `lsGet`, `SUBJECTS`, …) ligger i `store.js` som laddas före `ai.js`/`views.js` (ingen laddningsordningsrisk).
+4. **End-to-end-test (16 testar, alla klara):** byggde ett Node-VM-skript som laddade `seed.js` + `store.js` + `ai.js` i en sandbox mot **den faktiskt körande servern** (riktig `fetch`). Testade: init mot server, seed-tal exakta, identitet/profil, AI:s svar på 8 frågetyper (hälsning, hjälp, 2 räkneuppgifter, material, klasslista, motivation, fallback), att mutationer (`addPost`, `addEvent`) ökar rev och **synkades till serverns tillstånd**, att AI hittar en nyskapad händelse, och att `/api/reset` rensar.
+5. **Rensning:** alla tillfälliga testfiler (`api-test.tmp.js`, `audit.tmp.js`, `chk-cls.tmp.js`, `e2e.tmp.js`, `server.log`, `nul`) borttagna innan commit.
+
+**Beslutslogg (denna session):**
+
+| # | Beslut | Motivering |
+|---|---|---|
+| 11 | **Serveruppladdning för filer >150 kB** (i stället för base64 i `db.json`) | `db.json` skulle annars snabbt växa till flera MB och bli långsamt att synka/läsa. Lilla filer (<150 kB) förblir inline så att de fungerar offline och i localStorage-fallbacken. |
+| 12 | **Event-delegering för navigation** | Knapparna i sidmenyn skapas om vid varje `renderAll()`; direkta listeners dog vid render → menyn slutade svara. Delegering på det beständiga `#nav-items`-elementet är robust mot omrendering. |
+| 13 | **`Cache-Control: no-store` på statik** | Utan detta kunde webbläsaren serva gammal JS/CSS från cache efter ändringar – klassiskt källa till "fungerade igår men inte idag"-problem vid utveckling. |
+
+**Tänketidslogg (session 3):**
+
+| # | Steg | Vad AI:en gjorde | Tid ≈ |
+|---|---|---|---|
+| 16 | **Inspektion av outcommitteda ändringar** | Läste hela `git diff` (README, style.css, server.js, views.js) fil för fil; bedömde varje ändring. Hittade att `git diff` hängde i `less`-pagraren → `taskkill` + `--no-pager` | 10 min |
+| 17 | **Automatiserad audditering** | Skrev `audit.tmp.js`: extraherade DOM-id (`getElementById`/`querySelector('#x')`) och CSS-klasser (`class="…"`) ur JS och tvärsökte mot HTML/CSS. 66/66 id OK, 1 lucka: `.msg-text` → lade till regeln i `style.css` | 15 min |
+| 18 | **E2E-testbygge** | Skrev `e2e.tmp.js` (Node-VM + in-minnes-`localStorage` + riktig `fetch` mot `:3000`). Två VM-fällor åtgärdades under vägen: `seed.js` ligger i roten (inte `public/js`), och `const`-deklarationer nås inte via sandbox-objektet (löstes med `vm.runInContext('Store')`) → **16/16 PASS** | 20 min |
+| 19 | **Dokumentation + commit** | Uppdaterade denna logg, rensade testartefakter, commit | 10 min |
+
+**Totalt (uppskattat, alla 3 sessioner):** ≈ 6–7 timmar aktiv AI-arbete.
+

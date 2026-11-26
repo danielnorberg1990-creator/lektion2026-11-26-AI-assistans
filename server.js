@@ -99,7 +99,10 @@ function readBody(req) {
 
 function serveFile(res, full) {
   const ext = path.extname(full).toLowerCase();
-  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  res.writeHead(200, {
+    'Content-Type': MIME[ext] || 'application/octet-stream',
+    'Cache-Control': 'no-store' // alltid senaste versionen (ingen browser-cache)
+  });
   fs.createReadStream(full).pipe(res);
 }
 

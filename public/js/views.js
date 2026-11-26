@@ -49,6 +49,29 @@ function downloadDataUrl(dataUrl, name) {
   a.remove();
 }
 
+function downloadUrl(url, name) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name || 'fil';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// Större filer laddas upp till servern (sparas i data/files, inte i db.json)
+async function uploadToServer(dataUrl, name) {
+  const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const r = await fetch('/api/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: b64, namn: name })
+  });
+  if (!r.ok) throw new Error('uppladdningen misslyckades (' + r.status + ')');
+  const j = await r.json();
+  if (!j || !j.url) throw new Error('oväntat svar från servern');
+  return j.url;
+}
+
 function toast(msg, type) {
   let root = document.getElementById('toast-root');
   if (!root) {
@@ -618,8 +641,9 @@ function guessType(name, mime) {
 
 function fileCardHtml(f) {
   const canDelete = f.forfattare === Store.meName() || (Store.me() || {}).rol === 'Lärare';
-  const preview = (f.typ === 'Bild' && f.data)
-    ? '<img class="file-preview" src="' + f.data + '" alt="">'
+  const src = f.data || f.url;
+  const preview = (f.typ === 'Bild' && src)
+    ? '<img class="file-preview" src="' + src + '" alt="">'
     : '<div class="file-big-ikon">' + (FILE_IKON[f.typ] || '📎') + '</div>';
   return '<article class="file-card">' +
     '<div class="file-top">' + preview +
@@ -627,7 +651,7 @@ function fileCardHtml(f) {
     '<span class="muted">' + esc(f.folder || 'Allmän') + ' · ' + (f.size ? (f.size / 1024).toFixed(0) + ' kB' : '') + ' · ' + esc(f.forfattare) + '</span>' +
     '<span class="hint">' + relTime(f.at) + '</span></div></div>' +
     '<div class="file-actions">' +
-    (f.data ? '<button class="btn sm primary" data-dl-file="' + f.id + '">⬇ Ladda ner</button>' : '<span class="hint">Filen försvann (för stor)</span>') +
+    (src ? '<button class="btn sm primary" data-dl-file="' + f.id + '">⬇ Ladda ner</button>' : '<span class="hint">Filen försvann (för stor)</span>') +
     (canDelete ? '<button class="btn sm danger" data-del-file="' + f.id + '">🗑️</button>' : '') +
     '</div></article>';
 }
@@ -639,19 +663,24 @@ async function uploadFiles(fileList, folder) {
       Store.notify('⚠️', '"' + f.name + '" var för stor (max 2,5 MB) och kunde inte lagras.', 'all');
       continue;
     }
-    const reader = new FileReader();
-    await new Promise((resolve) => {
-      reader.onload = () => {
-        Store.addFile({
-          name: f.name, size: f.size, folder: folder,
-          typ: guessType(f.name, f.type), data: reader.result
-        });
-        n++;
-        resolve();
-      };
-      reader.onerror = resolve;
-      reader.readAsDataURL(f);
-    });
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(f);
+      });
+      if (f.size > 150 * 1024) {
+        // Större filer sparas på servern så att db.json hålls lättskött
+        const url = await uploadToServer(dataUrl, f.name);
+        Store.addFile({ name: f.name, size: f.size, folder: folder, typ: guessType(f.name, f.type), url: url });
+      } else {
+        Store.addFile({ name: f.name, size: f.size, folder: folder, typ: guessType(f.name, f.type), data: dataUrl });
+      }
+      n++;
+    } catch (e) {
+      Store.notify('⚠️', 'Kunde inte lagra "' + f.name + '": ' + e.message, 'all');
+    }
   }
   if (n) toast(n + ' fil' + (n > 1 ? 'er' : '') + ' delades med klassen! 📎', 'ok');
   else toast('Ingen fil kunde delas.', 'err');
@@ -1088,6 +1117,7 @@ function bindView2(v) {
     if (el = hit('[data-dl-file]')) {
       const f = (Store.db.filer || []).find((x) => x.id === el.dataset.dlFile);
       if (f && f.data) downloadDataUrl(f.data, f.name);
+      else if (f && f.url) downloadUrl(f.url, f.name);
       return;
     }
     if (el = hit('[data-del-file]')) {
@@ -1203,7 +1233,12 @@ function sendAI(text) {
 
 /* ---------- Global bindning + start ---------- */
 function bindGlobal() {
-  document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
+  // Delegering på #nav-items: knapparna skapas om vid varje render,
+  // så de får egna listeners som dör. Kärnan finns alltid kvar.
+  document.getElementById('nav-items').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-nav]');
+    if (el) go(el.dataset.nav);
+  });
   const search = document.getElementById('search-input');
   search.addEventListener('input', () => doSearch(search.value));
   document.getElementById('search-results').addEventListener('click', (e) => {
